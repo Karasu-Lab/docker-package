@@ -4,9 +4,30 @@ on:
     pull_request:
 
 jobs:
-    compose:
+    format:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+            - run: npx --yes prettier@3 --check .
+
+    typecheck:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: lts/*
+            - name: Check the syntax of the Node.js sources
+              run: |
+                  for file in $(git ls-files "*.mjs"); do node --check "$file"; done
             - name: Validate the compose file
               run: docker compose config --quiet
+
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - run: docker compose build
