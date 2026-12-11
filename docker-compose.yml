@@ -29,12 +29,6 @@ services:
       db:
         condition: service_healthy
 
-  d1-migrate:
-    build:
-      context: ./d1-migrate
-    volumes:
-      - ../../apps/mc-auth.karasu256.com:/mc-auth
-
   auth:
     build:
       context: ./neon-auth
