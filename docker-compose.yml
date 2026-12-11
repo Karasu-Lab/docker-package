@@ -38,7 +38,6 @@ services:
   auth:
     build:
       context: ./neon-auth
-      network: host
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/neon_auth
       BETTER_AUTH_URL: http://localhost:3010
@@ -58,7 +57,6 @@ services:
   firebase:
     build:
       context: ./firebase
-      network: host
     ports:
       - '9099:9099'
     healthcheck:
@@ -97,7 +95,7 @@ services:
     volumes:
       - storage-data:/data
     healthcheck:
-      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://localhost:8333/']
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/']
       interval: 2s
       timeout: 5s
       retries: 60
