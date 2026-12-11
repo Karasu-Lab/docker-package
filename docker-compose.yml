@@ -19,6 +19,7 @@ services:
       retries: 30
 
   db-migrate:
+    profiles: ['migrate']
     build:
       context: ./db-migrate
     environment:
@@ -101,8 +102,9 @@ services:
       retries: 60
 
   storage-init:
+    profiles: ['init']
     image: chrislusf/seaweedfs:4.52
-    entrypoint: ['sh', '-c', "echo 's3.bucket.create -name cdn-local' | weed shell -master=storage:9333"]
+    entrypoint: ['sh', '-c', "echo 's3.bucket.create -name cdn-local' | weed shell -master=storage:9333 || true"]
     depends_on:
       storage:
         condition: service_healthy
