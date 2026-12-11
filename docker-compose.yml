@@ -3,6 +3,7 @@ name: karasu256
 services:
   db:
     image: postgres:16-alpine
+    container_name: karasu-lab-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -91,6 +92,7 @@ services:
 
   storage:
     image: chrislusf/seaweedfs:4.52
+    container_name: karasu-lab-storage
     command: server -dir=/data -s3 -s3.port=8333
     ports:
       - '8333:8333'
