@@ -4,8 +4,9 @@ on:
     pull_request:
 
 jobs:
-    ci:
-        uses: Karasu-Lab/JsWorkflows/.github/workflows/ci.yml@main
-        permissions:
-            contents: write
-        secrets: inherit
+    compose:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - name: Validate the compose file
+              run: docker compose config --quiet
