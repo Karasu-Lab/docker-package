@@ -3,6 +3,7 @@ name: karasu256
 services:
   db:
     image: postgres:16-alpine
+    container_name: karasu-lab-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -19,6 +20,7 @@ services:
       retries: 30
 
   db-migrate:
+    profiles: ['migrate']
     build:
       context: ./db-migrate
     environment:
@@ -38,7 +40,6 @@ services:
   auth:
     build:
       context: ./neon-auth
-      network: host
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/neon_auth
       BETTER_AUTH_URL: http://localhost:3010
@@ -64,7 +65,6 @@ services:
   firebase:
     build:
       context: ./firebase
-      network: host
     ports:
       - '9099:9099'
     healthcheck:
@@ -103,24 +103,26 @@ services:
 
   storage:
     image: chrislusf/seaweedfs:4.52
+    container_name: karasu-lab-storage
     command: server -dir=/data -s3 -s3.port=8333
     ports:
       - '8333:8333'
     volumes:
       - storage-data:/data
     healthcheck:
-      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://localhost:8333/']
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8333/']
       interval: 2s
       timeout: 5s
       retries: 60
 
   storage-init:
+    profiles: ['init']
     image: chrislusf/seaweedfs:4.52
     entrypoint:
       [
         'sh',
         '-c',
-        "echo 's3.bucket.create -name cdn-local' | weed shell -master=storage:9333",
+        "echo 's3.bucket.create -name cdn-local' | weed shell -master=storage:9333 || true",
       ]
     depends_on:
       storage:

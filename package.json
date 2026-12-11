@@ -3,11 +3,11 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "run": "docker compose up -d --wait --build",
-        "run:mc": "sh ./start-daemon.sh && docker compose --progress quiet up -d --wait --build --force-recreate db db-migrate redis-rest && docker compose --progress quiet run --rm --build d1-migrate >/dev/null",
+        "run": "docker compose up -d --wait --build && docker compose run --rm --build db-migrate && docker compose run --rm storage-init",
+        "run:mc": "sh ./start-daemon.sh && docker compose --progress quiet up -d --wait --build --force-recreate db redis-rest && docker compose --progress quiet run --rm --build db-migrate && docker compose --progress quiet run --rm --build d1-migrate >/dev/null",
         "volume-purge": "sh ./start-daemon.sh && docker compose --progress quiet down -v",
-        "run:android": "docker compose up -d --wait --build db db-migrate auth firebase",
-        "reset": "docker compose down -v && docker compose up -d --wait --build",
+        "run:android": "docker compose up -d --wait --build db auth firebase && docker compose run --rm --build db-migrate",
+        "reset": "docker compose down -v && docker compose up -d --wait --build && docker compose run --rm --build db-migrate && docker compose run --rm storage-init",
         "stop": "docker compose stop",
         "cleanup": "docker compose down -v --rmi local"
     }
